@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-06-18
+
+### Added
+
+- **Managed Identity / Entra ID authentication**: the credential now offers an authentication selector. In addition to the existing connection string (SAS), it can authenticate via Microsoft Entra ID using `@azure/identity` — configure a fully qualified namespace and, optionally, a user-assigned managed identity client ID (empty falls back to `DefaultAzureCredential`). Works for both messaging and admin operations.
+- 5 unit tests covering the connection-string and managed-identity credential paths
+
+### Changed
+
+- Added `@azure/identity` as a runtime dependency
+
 ## [1.0.0] - 2026-02-27
 
 ### Added

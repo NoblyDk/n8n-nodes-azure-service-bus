@@ -1,3 +1,4 @@
+import { DefaultAzureCredential, ManagedIdentityCredential } from '@azure/identity';
 import {
 	ServiceBusClient,
 	ServiceBusAdministrationClient,
@@ -15,14 +16,32 @@ import { jsonParse } from 'n8n-workflow';
 
 import type { AzureServiceBusCredentials, SendOptions } from './types';
 
+function buildTokenCredential(credentials: AzureServiceBusCredentials) {
+	return credentials.managedIdentityClientId
+		? new ManagedIdentityCredential(credentials.managedIdentityClientId)
+		: new DefaultAzureCredential();
+}
+
 export function createServiceBusClient(credentials: AzureServiceBusCredentials): ServiceBusClient {
-	return new ServiceBusClient(credentials.connectionString);
+	if (credentials.authentication === 'managedIdentity') {
+		return new ServiceBusClient(
+			credentials.fullyQualifiedNamespace ?? '',
+			buildTokenCredential(credentials),
+		);
+	}
+	return new ServiceBusClient(credentials.connectionString ?? '');
 }
 
 export function createAdministrationClient(
 	credentials: AzureServiceBusCredentials,
 ): ServiceBusAdministrationClient {
-	return new ServiceBusAdministrationClient(credentials.connectionString);
+	if (credentials.authentication === 'managedIdentity') {
+		return new ServiceBusAdministrationClient(
+			credentials.fullyQualifiedNamespace ?? '',
+			buildTokenCredential(credentials),
+		);
+	}
+	return new ServiceBusAdministrationClient(credentials.connectionString ?? '');
 }
 
 export function createSender(client: ServiceBusClient, entityName: string): ServiceBusSender {

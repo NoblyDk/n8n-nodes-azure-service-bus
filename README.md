@@ -76,14 +76,24 @@ Receives messages from queues or topic subscriptions in real time.
 
 ## Credentials
 
-You need an Azure Service Bus **connection string** to authenticate.
+The credential supports two authentication methods:
+
+### Connection String (SAS)
 
 1. Go to the [Azure Portal](https://portal.azure.com/)
 2. Navigate to your Service Bus namespace
 3. Open **Shared Access Policies**
 4. Copy the connection string from your policy (e.g., `RootManageSharedAccessKey`)
 
-The credential is validated on save — if the connection string is invalid you'll get an immediate error.
+### Managed Identity / Entra ID
+
+Use this when the namespace has local (SAS) authentication disabled, or when you prefer keyless auth. The host running n8n authenticates with Microsoft Entra ID via [`@azure/identity`](https://www.npmjs.com/package/@azure/identity):
+
+1. Set **Authentication** to *Managed Identity / Entra ID*
+2. Enter the **Fully Qualified Namespace** (`<namespace>.servicebus.windows.net`)
+3. Optionally set the **Managed Identity Client ID** to target a specific user-assigned identity; leave it empty to use the system-assigned identity or [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/javascript/sdk/credential-chains#use-defaultazurecredential-for-flexibility) resolution (e.g. the `AZURE_CLIENT_ID` environment variable)
+
+The identity must hold an Azure Service Bus data-plane role — **Data Receiver**, **Data Sender**, or **Data Owner** — on the namespace or the specific entity.
 
 ## Compatibility
 
