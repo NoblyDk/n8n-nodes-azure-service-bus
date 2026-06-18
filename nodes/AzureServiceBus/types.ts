@@ -1,7 +1,10 @@
 import type { ServiceBusReceivedMessage } from '@azure/service-bus';
 
 export interface AzureServiceBusCredentials {
-	connectionString: string;
+	authentication?: 'connectionString' | 'managedIdentity';
+	connectionString?: string;
+	fullyQualifiedNamespace?: string;
+	managedIdentityClientId?: string;
 }
 
 export interface SendOptions {
